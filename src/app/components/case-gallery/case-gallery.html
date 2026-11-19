@@ -44,7 +44,7 @@
               decoding="async"
             />
             <span class="case-card__meta">
-              <span class="case-card__index">{{ item.routeUrl ? 'ORIGINAL' : 'CASE' }} / {{ item.sortOrder.toString().padStart(2, '0') }}</span>
+              <span class="case-card__index">{{ item.category }}</span>
               <span class="case-card__badges" aria-hidden="true">
                 @if (isCollected(item)) {
                   <span class="arcade-badge arcade-badge--moss">Coletado</span>
@@ -83,7 +83,7 @@
   >
     @if (selectedCase; as item) {
       <div class="case-dialog__header">
-        <span class="case-dialog__brand">CASE / {{ item.category }}</span>
+        <span class="case-dialog__brand">{{ item.category }}</span>
         <button
           class="case-dialog__close"
           type="button"

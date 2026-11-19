@@ -40,15 +40,13 @@
 
 .case-card:hover,
 .case-card:focus-visible {
-  border-color: var(--amber-neon);
+  border-color: #a1a1aa;
   box-shadow: var(--glow-amber-strong);
-  transform: translateY(-3px);
+  transform: translateY(-2px);
 }
 
 .case-card__media {
-  background:
-    linear-gradient(120deg, rgb(255 106 0 / 0.16), transparent 62%),
-    var(--forest-950);
+  background: var(--surface-muted);
   border-bottom: 1px solid var(--border);
   display: flex;
   flex: none;
@@ -76,10 +74,10 @@
 }
 
 .case-card__index {
-  color: var(--amber-300);
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
+  color: var(--muted-ink);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
 }
 
 .case-card__badges {
@@ -91,10 +89,10 @@
 
 .case-card__open {
   align-items: center;
-  background: var(--amber-300);
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 9999px;
-  box-shadow: var(--glow-amber);
-  color: #090b08;
+  color: var(--ink);
   display: flex;
   height: 2.25rem;
   justify-content: center;
@@ -157,7 +155,7 @@
 }
 
 .case-dialog::backdrop {
-  background: rgb(16 9 19 / 0.75);
+  background: rgb(17 17 19 / 0.45);
   backdrop-filter: blur(3px);
 }
 
@@ -175,11 +173,9 @@
 
 .case-dialog__brand,
 .case-dialog__eyebrow {
-  color: var(--accent-ink);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  color: var(--muted-ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 
 .case-dialog__close {
@@ -251,7 +247,7 @@
 
 .case-media-frame {
   aspect-ratio: 16 / 9;
-  background: var(--forest-950);
+  background: var(--surface-muted);
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   overflow: hidden;
@@ -266,7 +262,7 @@
 }
 
 .case-media-frame--details {
-  background: var(--forest-950);
+  background: var(--surface-muted);
   min-height: 14rem;
 }
 
@@ -299,8 +295,8 @@
 .case-dialog__info h2 {
   font-family: var(--font-display);
   font-size: clamp(2rem, 4vw, 3.5rem);
-  letter-spacing: -0.07em;
-  line-height: 0.98;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
   margin: 0;
 }
 
