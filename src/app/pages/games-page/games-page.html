@@ -1,22 +1,24 @@
-<main class="page-gutter games-page py-8 sm:py-12">
-  <header class="games-heading">
-    <h1 id="games-title">Jogos</h1>
-    <p>Abra e jogue direto no navegador.</p>
+<main class="wrap page">
+  <header class="mb-8 flex flex-col gap-3">
+    <h1 id="games-title" class="page-title">Jogos</h1>
+    <p class="lead">Abra e jogue direto no navegador.</p>
   </header>
 
   <section aria-labelledby="games-title">
-    <app-case-gallery
-      variant="bento"
+    <app-case-index
       [cases]="playableCases()"
       [loading]="loading()"
-      [showPlayableBadge]="false"
+      [filters]="false"
+      [showPlayable]="false"
       collectionLabel="jogos"
       itemLabel="jogo"
     />
     @if (errorMessage()) {
-      <p class="games-notice" role="alert">
+      <p class="mt-5 text-sm text-muted-foreground" role="alert">
         Parte dos jogos não carregou.
-        <button type="button" (click)="loadCases()">Tentar novamente</button>
+        <button type="button" class="min-h-11 cursor-pointer px-1 text-accent-ink underline underline-offset-4" (click)="loadCases()">
+          Tentar novamente
+        </button>
       </p>
     }
   </section>

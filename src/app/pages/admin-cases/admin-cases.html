@@ -1,8 +1,8 @@
 <main class="admin-workspace">
   <aside class="admin-sidebar">
     <a class="admin-sidebar__brand" routerLink="/home" aria-label="Voltar ao portfólio">
-      <span class="admin-mark" aria-hidden="true">AL</span>
-      <span><strong>AMBERLINK</strong><small>POR VINICIUS LOPES</small></span>
+      <span class="admin-mark" aria-hidden="true">VL</span>
+      <span><strong>VINICIUS LOPES</strong><small>ADMIN</small></span>
     </a>
 
     <nav class="admin-sidebar__nav" aria-label="Administração">
@@ -77,7 +77,7 @@
 
     <footer class="admin-main__footer">
       <span>As alterações aparecem no portfólio assim que forem salvas.</span>
-      <span>AMBERLINK / ADMIN</span>
+      <span>VINICIUS LOPES / ADMIN</span>
     </footer>
   </section>
 
@@ -99,14 +99,14 @@
             @if (form.controls.name.invalid && form.controls.name.touched) { <span id="case-name-error" class="field-error">Informe um nome de até 160 caracteres.</span> }
           </div>
 
-          <div class="form-field">
+          <div class="form-field form-field--wide">
             <label for="case-description">Descrição <span aria-hidden="true">*</span></label>
             <textarea id="case-description" formControlName="description" rows="5" maxlength="10000" placeholder="Qual era o contexto, a ideia e o que as pessoas podiam fazer?" [attr.aria-invalid]="form.controls.description.invalid && form.controls.description.touched" aria-describedby="case-description-error"></textarea>
             <div class="field-meta"><span>Conte o que torna esta experiência especial.</span><span>{{ form.controls.description.value.length }}/10000</span></div>
             @if (form.controls.description.invalid && form.controls.description.touched) { <span id="case-description-error" class="field-error">Informe uma descrição de até 10000 caracteres.</span> }
           </div>
 
-          <div class="form-field">
+          <div class="form-field form-field--wide">
             <label for="case-category">Categoria <span aria-hidden="true">*</span></label>
             <select id="case-category" formControlName="categoryId" [attr.aria-invalid]="form.controls.categoryId.invalid && form.controls.categoryId.touched" aria-describedby="case-category-help case-category-error">
               <option value="" disabled>Escolha uma categoria ativa</option>
@@ -145,6 +145,73 @@
             <input id="case-order" type="number" min="1" max="9999" formControlName="sortOrder" [attr.aria-invalid]="form.controls.sortOrder.invalid && form.controls.sortOrder.touched" aria-describedby="case-order-help">
             <span id="case-order-help" class="field-hint">Números menores aparecem primeiro.</span>
           </div>
+
+          <h3 class="editor-section">Cards e página do projeto</h3>
+
+          <div class="form-field form-field--wide">
+            <label for="case-summary">Frase curta <span class="optional-label">OPCIONAL</span></label>
+            <input id="case-summary" type="text" formControlName="summary" maxlength="200" aria-describedby="case-summary-help">
+            <span id="case-summary-help" class="field-hint">Aparece nos cards. Sem ela, o card usa a descrição.</span>
+          </div>
+
+          <div class="form-field form-field--wide">
+            <label for="case-tags">Tags <span class="optional-label">OPCIONAL</span></label>
+            <input id="case-tags" type="text" formControlName="tags" maxlength="200" placeholder="Jogo, 3D, Unity" aria-describedby="case-tags-help">
+            <span id="case-tags-help" class="field-hint">Separe por vírgula. Jogo, 3D, VR, Site e App viram filtros.</span>
+          </div>
+
+          <div class="form-field">
+            <label for="case-slug">Endereço da página <span class="optional-label">OPCIONAL</span></label>
+            <input id="case-slug" type="text" formControlName="slug" maxlength="80" placeholder="nestle-totem" [attr.aria-invalid]="form.controls.slug.invalid && form.controls.slug.touched" aria-describedby="case-slug-help">
+            <span id="case-slug-help" class="field-hint">/projects/endereço. Letras minúsculas, números e hífens; vazio usa o nome.</span>
+          </div>
+
+          <div class="form-field">
+            <label for="case-accent">Cor do projeto <span class="optional-label">OPCIONAL</span></label>
+            <input id="case-accent" type="text" formControlName="accentColor" maxlength="7" placeholder="#1b3a80" [attr.aria-invalid]="form.controls.accentColor.invalid && form.controls.accentColor.touched" aria-describedby="case-accent-help">
+            <span id="case-accent-help" class="field-hint">Hexadecimal; use um tom escuro, ele colore textos.</span>
+          </div>
+
+          <label class="editor-check form-field--wide">
+            <input type="checkbox" formControlName="featured">
+            Destacar no topo da Home (os três primeiros destaques, pela ordem)
+          </label>
+
+          <div class="form-field form-field--wide">
+            <label for="case-role">O que foi seu no projeto <span class="optional-label">OPCIONAL</span></label>
+            <input id="case-role" type="text" formControlName="roleText" maxlength="120" placeholder="Programação em Unity minha, do começo ao fim.">
+          </div>
+
+          <div class="form-field form-field--wide">
+            <label for="case-format">Formato <span class="optional-label">OPCIONAL</span></label>
+            <input id="case-format" type="text" formControlName="formatText" maxlength="300" placeholder="Totem com tela vertical, partida de dois minutos.">
+          </div>
+
+          <fieldset class="editor-rules form-field--wide" formArrayName="highlights">
+            <legend>Como funciona</legend>
+            @for (row of form.controls.highlights.controls; track row; let index = $index) {
+              <div class="editor-rule form-field" [formGroupName]="index">
+                <input type="text" formControlName="title" maxlength="40" placeholder="Objetivo" [attr.aria-label]="'Título do item ' + (index + 1)">
+                <input type="text" formControlName="text" maxlength="300" placeholder="Conseguir o máximo de pontos." [attr.aria-label]="'Texto do item ' + (index + 1)">
+                <button type="button" class="admin-secondary" (click)="removeHighlight(index)" [attr.aria-label]="'Remover item ' + (index + 1)">Remover</button>
+              </div>
+            }
+            <button type="button" class="admin-secondary" (click)="addHighlight()">Adicionar item</button>
+          </fieldset>
+
+          <div class="form-field">
+            <label for="case-photo">Segunda imagem <span class="optional-label">OPCIONAL</span></label>
+            <input #fileInput id="case-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" (change)="chooseFile('photo', $event)">
+            <span class="field-hint">{{ editingCase?.photoUrl ? 'Há uma imagem salva; escolha outra para trocar.' : 'Aparece ao lado de “Como funciona”.' }}</span>
+            @if (fileErrors.photo) { <span class="field-error" role="alert">{{ fileErrors.photo }}</span> }
+          </div>
+
+          <div class="form-field">
+            <label for="case-preview">Prévia em vídeo <span class="optional-label">OPCIONAL</span></label>
+            <input #fileInput id="case-preview" type="file" accept="video/mp4" (change)="chooseFile('preview', $event)">
+            <span class="field-hint">{{ editingCase?.previewUrl ? 'Há um vídeo salvo; escolha outro para trocar.' : 'MP4 curto e sem som, até 10 MB. Toca no hover.' }}</span>
+            @if (fileErrors.preview) { <span class="field-error" role="alert">{{ fileErrors.preview }}</span> }
+          </div>
         </div>
 
         <aside class="editor-upload">
@@ -157,12 +224,12 @@
             }
           </div>
           <label class="upload-button" for="case-thumbnail">
-            {{ selectedThumbnail ? 'Trocar imagem' : 'Selecionar imagem' }}
-            <input #thumbnailInput id="case-thumbnail" class="file-input" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" (change)="chooseThumbnail($event)" aria-describedby="case-thumbnail-help case-thumbnail-error">
+            {{ selectedFiles.thumbnail ? 'Trocar imagem' : 'Selecionar imagem' }}
+            <input #fileInput id="case-thumbnail" class="file-input" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" (change)="chooseFile('thumbnail', $event)" aria-describedby="case-thumbnail-help case-thumbnail-error">
           </label>
           <span id="case-thumbnail-help" class="field-hint">Uma capa horizontal ajuda a apresentar o projeto na grade.</span>
-          @if (thumbnailError) { <span id="case-thumbnail-error" class="field-error" role="alert">{{ thumbnailError }}</span> }
-          @if (editingCase && !selectedThumbnail) { <span class="field-hint">A imagem atual será mantida se não escolher outra.</span> }
+          @if (fileErrors.thumbnail) { <span id="case-thumbnail-error" class="field-error" role="alert">{{ fileErrors.thumbnail }}</span> }
+          @if (editingCase && !selectedFiles.thumbnail) { <span class="field-hint">A imagem atual será mantida se não escolher outra.</span> }
         </aside>
       </div>
 

@@ -1,0 +1,39 @@
+@if (filters() && !loading() && !errorMessage() && options().length > 1) {
+  <div class="filters" role="group" aria-label="Filtrar projetos por área">
+    @for (option of options(); track option.label) {
+      <button
+        type="button"
+        class="filter"
+        [class.is-active]="selectedTag() === option.tag"
+        [attr.aria-pressed]="selectedTag() === option.tag"
+        (click)="activeTag.set(option.tag)"
+      >
+        {{ option.label }}
+        <span class="filter__count" [attr.aria-label]="pluralize(option.count, 'projeto', 'projetos')">{{ option.count }}</span>
+      </button>
+    }
+  </div>
+}
+
+@if (loading()) {
+  <div class="grid" aria-busy="true" [attr.aria-label]="'Carregando ' + collectionLabel()">
+    @for (slot of loadingSlots; track slot) {
+      <div class="placeholder"></div>
+    }
+  </div>
+} @else if (errorMessage()) {
+  <div class="notice" role="alert">
+    <p>Não foi possível carregar os {{ collectionLabel() }}.</p>
+    <button type="button" class="btn btn--line" (click)="retry.emit()">Tentar novamente</button>
+  </div>
+} @else if (visibleCases().length === 0) {
+  <p class="notice">Nenhum {{ itemLabel() }} disponível.</p>
+} @else {
+  <ul class="grid">
+    @for (item of visibleCases(); track item.id) {
+      <li animate.enter="card-enter">
+        <app-case-card [item]="item" [showPlayable]="showPlayable()" />
+      </li>
+    }
+  </ul>
+}

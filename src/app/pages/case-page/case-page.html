@@ -1,0 +1,173 @@
+<main class="wrap pb-14">
+  <a class="back" routerLink="/projects">
+    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13 8H3M7 4 3 8l4 4" />
+    </svg>
+    Projetos
+  </a>
+
+  @if (item(); as current) {
+    @for (entry of [current]; track entry.id) {
+      <header class="head">
+        <h1 class="page-title">{{ entry.name }}</h1>
+        <p class="lead">{{ entry.description }}</p>
+        @if (entry.tags?.length) {
+          <ul class="head__tags" aria-label="Tags">
+            @for (tag of entry.tags; track tag) {
+              <li>{{ tag }}</li>
+            }
+          </ul>
+        }
+        @if (entry.projectUrl) {
+          <a class="btn btn--ink" [href]="entry.projectUrl" target="_blank" rel="noopener noreferrer">Visitar projeto</a>
+        }
+      </header>
+
+      <div
+        class="bento"
+        [class.bento--wide]="wide()"
+        [class.bento--solo]="!entry.highlights?.length && !entry.photoUrl && !entry.roleText && !entry.formatText"
+        [style.--case-accent]="entry.accentColor || null"
+      >
+        @if (entry.previewUrl) {
+          <button
+            type="button"
+            class="bento__media"
+            style="view-transition-name: case-media"
+            [attr.aria-pressed]="!playing()"
+            [attr.aria-label]="(playing() ? 'Pausar' : 'Reproduzir') + ' a prévia de ' + entry.name"
+            (click)="toggle(video)"
+            (pointerenter)="preview($event, video)"
+            (pointerleave)="endHover()"
+          >
+            <video
+              #video
+              [src]="imageUrl(entry.previewUrl)"
+              [poster]="imageUrl(entry.thumbnailUrl)"
+              [muted]="true"
+              loop
+              playsinline
+              preload="auto"
+              aria-hidden="true"
+              tabindex="-1"
+              (loadedmetadata)="measure(entry.id, video.videoWidth, video.videoHeight)"
+              (loadeddata)="autoplay(video)"
+              (play)="playing.set(true)"
+              (pause)="playing.set(false)"
+            ></video>
+          </button>
+        } @else {
+          <div class="bento__media" style="view-transition-name: case-media">
+            <img #cover [src]="imageUrl(entry.thumbnailUrl)" [alt]="'Capa de ' + entry.name" (load)="measure(entry.id, cover.naturalWidth, cover.naturalHeight)" />
+          </div>
+        }
+
+        <div class="bento__side">
+          @if (entry.highlights?.length) {
+            <section class="box box--rules" aria-labelledby="rules-title">
+              <h2 id="rules-title">Como funciona</h2>
+              <dl>
+                @for (rule of entry.highlights; track $index) {
+                  <div>
+                    <dt>{{ rule.title }}</dt>
+                    <dd>{{ rule.text }}</dd>
+                  </div>
+                }
+              </dl>
+            </section>
+          }
+          <div class="bento__lower">
+            @if (entry.photoUrl) {
+              <div class="box box--photo">
+                <img [src]="imageUrl(entry.photoUrl)" [alt]="'Imagem de ' + entry.name" loading="lazy" />
+              </div>
+            }
+            @if (entry.roleText || entry.formatText) {
+              <div class="bento__facts">
+                @if (entry.roleText) {
+                  <div class="box box--role">
+                    <h2>{{ entry.roleText }}</h2>
+                  </div>
+                }
+                @if (entry.formatText) {
+                  <div class="box box--format">
+                    <h2>Formato</h2>
+                    <p>{{ entry.formatText }}</p>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      @if (videoUrl(); as url) {
+        <section class="embed" aria-labelledby="video-title">
+          <h2 id="video-title" class="section-title">Vídeo</h2>
+          <div class="embed__frame">
+            <iframe
+              [src]="url"
+              [title]="'Vídeo de ' + entry.name"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </div>
+        </section>
+      }
+
+      @if (gameUrl(); as url) {
+        <section class="embed" aria-labelledby="game-title">
+          <h2 id="game-title" class="section-title">Jogar</h2>
+          <div class="embed__frame">
+            @if (startedGame() === entry.id) {
+              <iframe
+                [src]="url"
+                [title]="'Jogar ' + entry.name"
+                allow="fullscreen; gamepad; pointer-lock"
+                sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-downloads"
+                allowfullscreen
+              ></iframe>
+            } @else {
+              <button type="button" class="btn btn--ink" (click)="startedGame.set(entry.id)">Jogar aqui</button>
+            }
+          </div>
+          <p class="text-sm text-muted-foreground">
+            Alguns jogos podem bloquear a incorporação.
+            <a class="inline-flex min-h-11 items-center text-accent-ink underline underline-offset-4" [href]="gameHref()" target="_blank" rel="noopener noreferrer">Abrir em uma nova aba</a>
+          </p>
+        </section>
+      }
+
+      @if (next(); as upcoming) {
+        <a class="next" [routerLink]="['/projects', slugOf(upcoming)]">
+          <span class="next__text">
+            <img [src]="imageUrl(upcoming.thumbnailUrl)" alt="" width="96" height="96" loading="lazy" />
+            <span class="flex flex-col gap-1">
+              <span class="text-sm text-muted-foreground">Próximo projeto</span>
+              <strong>{{ upcoming.name }}</strong>
+            </span>
+          </span>
+          <svg width="28" height="28" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 8h10M9 4l4 4-4 4" />
+          </svg>
+        </a>
+      }
+    }
+  } @else if (loading()) {
+    <div class="loading" aria-busy="true" aria-label="Carregando projeto"></div>
+  } @else {
+    <header class="head">
+      @if (errorMessage()) {
+        <h1 class="page-title">O projeto não carregou</h1>
+        <p class="lead" role="alert">{{ errorMessage() }}</p>
+        <button type="button" class="btn" (click)="loadCases()">Tentar novamente</button>
+      } @else {
+        <h1 class="page-title">Projeto não encontrado</h1>
+        <p class="lead">O endereço pode ter mudado.</p>
+        <a class="btn" routerLink="/projects">Ver todos os projetos</a>
+      }
+    </header>
+  }
+</main>

@@ -1,0 +1,50 @@
+@if (internalLink(); as link) {
+  <a
+    class="case"
+    [routerLink]="link"
+    (click)="markOrigin($any($event.currentTarget))"
+    (pointerenter)="hover($event)"
+    (pointerleave)="stop()"
+    (focus)="focus($event.target)"
+    (blur)="stop()"
+  >
+    <ng-container *ngTemplateOutlet="body" />
+  </a>
+} @else {
+  <a class="case" [href]="item().projectUrl" target="_blank" rel="noopener noreferrer">
+    <ng-container *ngTemplateOutlet="body" />
+    <span class="sr-only">(abre em nova aba)</span>
+  </a>
+}
+
+<ng-template #body>
+  <span class="case__media" data-case-media [style.view-transition-name]="transitionName()">
+    <img [src]="cover()" alt="" width="640" height="413" [attr.loading]="variant() === 'tile' ? 'eager' : 'lazy'" decoding="async" />
+    @if (previewSrc(); as src) {
+      <video #preview [src]="src" [muted]="true" loop playsinline preload="none" aria-hidden="true" tabindex="-1" [class.is-playing]="playing()"></video>
+    }
+  </span>
+  <span class="case__body">
+    <span class="case__text">
+      <h3 class="case__title">{{ item().name }}</h3>
+      <span class="case__summary">{{ item().summary || item().description }}</span>
+      @if (chips().length || collected) {
+        <span class="case__tags">
+          @for (chip of chips(); track chip) {
+            <span class="tag">{{ chip }}</span>
+          }
+          @if (collected) {
+            <span class="tag tag--amber">Coletado no Snake</span>
+          }
+        </span>
+      }
+    </span>
+    @if (variant() === 'tile') {
+      <span class="case__go" [style.background]="item().accentColor || null" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12 12 4M5 4h7v7" />
+        </svg>
+      </span>
+    }
+  </span>
+</ng-template>

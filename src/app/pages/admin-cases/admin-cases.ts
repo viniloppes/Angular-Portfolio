@@ -1,12 +1,13 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Component, ElementRef, inject, OnInit, PLATFORM_ID, ViewChild, signal } from '@angular/core';
+import { Component, ElementRef, inject, OnInit, PLATFORM_ID, QueryList, ViewChild, ViewChildren, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AdminAuthService } from '../../core/admin-auth.service';
 import { PortfolioCategory } from '../../core/portfolio-category';
 import { PortfolioCategoryService } from '../../core/portfolio-category.service';
 import { PortfolioDataService } from '../../core/portfolio-data.service';
-import { PortfolioCase, PortfolioCaseInput } from '../../core/portfolio-case';
+import { CaseHighlight, PortfolioCase, PortfolioCaseFiles, PortfolioCaseInput } from '../../core/portfolio-case';
+import { parseHighlights, parseTags, slugify } from '../../core/case-catalog';
 
 function optionalHttpsUrl(control: AbstractControl): ValidationErrors | null {
   const value = String(control.value ?? '').trim();
@@ -34,11 +35,20 @@ function optionalYouTubeUrl(control: AbstractControl): ValidationErrors | null {
   }
 }
 
+type FileKind = keyof PortfolioCaseFiles;
+
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+const FILE_RULES: Record<FileKind, { types: string[]; typeError: string }> = {
+  thumbnail: { types: IMAGE_TYPES, typeError: 'Escolha uma imagem JPG, PNG, WebP ou GIF.' },
+  photo: { types: IMAGE_TYPES, typeError: 'Escolha uma imagem JPG, PNG, WebP ou GIF.' },
+  preview: { types: ['video/mp4'], typeError: 'Escolha um vídeo MP4.' },
+};
+
 @Component({
   selector: 'app-admin-cases',
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './admin-cases.html',
-  styleUrl: './admin-cases.css',
+  styleUrls: ['./admin-cases.css', './admin-cases-page-fields.css'],
 })
 export class AdminCasesPage implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
@@ -49,7 +59,7 @@ export class AdminCasesPage implements OnInit {
   private readonly router = inject(Router);
 
   @ViewChild('editorDialog') private editorDialog?: ElementRef<HTMLDialogElement>;
-  @ViewChild('thumbnailInput') private thumbnailInput?: ElementRef<HTMLInputElement>;
+  @ViewChildren('fileInput') private fileInputs?: QueryList<ElementRef<HTMLInputElement>>;
 
   readonly form = this.formBuilder.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(160)]],
@@ -59,6 +69,14 @@ export class AdminCasesPage implements OnInit {
     gameUrl: ['', optionalHttpsUrl],
     projectUrl: ['', optionalHttpsUrl],
     sortOrder: [1, [Validators.required, Validators.min(1), Validators.max(9999)]],
+    slug: ['', [Validators.maxLength(80), Validators.pattern(/^[a-z0-9]+(-[a-z0-9]+)*$/)]],
+    summary: ['', Validators.maxLength(200)],
+    tags: ['', Validators.maxLength(200)],
+    accentColor: ['', Validators.pattern(/^#[0-9a-fA-F]{6}$/)],
+    roleText: ['', Validators.maxLength(120)],
+    formatText: ['', Validators.maxLength(300)],
+    highlights: this.formBuilder.array<ReturnType<AdminCasesPage['highlightGroup']>>([]),
+    featured: [false],
   });
 
   readonly cases = signal<PortfolioCase[]>([]);
@@ -72,9 +90,9 @@ export class AdminCasesPage implements OnInit {
   readonly statusMessage = signal('');
   editorMode: 'create' | 'edit' = 'create';
   editingCase: PortfolioCase | null = null;
-  selectedThumbnail: File | null = null;
+  selectedFiles: PortfolioCaseFiles = {};
+  fileErrors: Partial<Record<FileKind, string>> = {};
   thumbnailPreview = '';
-  thumbnailError = '';
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) void Promise.all([this.loadCases(), this.loadCategories()]);
@@ -118,18 +136,11 @@ export class AdminCasesPage implements OnInit {
   openCreate(): void {
     this.editorMode = 'create';
     this.editingCase = null;
-    this.selectedThumbnail = null;
-    this.thumbnailError = '';
     this.formError.set('');
-    this.releasePreview();
-    if (this.thumbnailInput) this.thumbnailInput.nativeElement.value = '';
+    this.clearFiles();
+    this.setHighlights([]);
     this.form.reset({
-      name: '',
-      description: '',
       categoryId: this.categories().find((category) => category.isActive)?.id ?? '',
-      youtubeUrl: '',
-      gameUrl: '',
-      projectUrl: '',
       sortOrder: this.cases().length ? Math.max(...this.cases().map((item) => item.sortOrder)) + 1 : 1,
     });
     this.openDialog();
@@ -138,12 +149,10 @@ export class AdminCasesPage implements OnInit {
   openEdit(item: PortfolioCase): void {
     this.editorMode = 'edit';
     this.editingCase = item;
-    this.selectedThumbnail = null;
-    this.thumbnailError = '';
     this.formError.set('');
-    this.releasePreview();
-    if (this.thumbnailInput) this.thumbnailInput.nativeElement.value = '';
+    this.clearFiles();
     this.thumbnailPreview = this.portfolio.imageUrl(item.thumbnailUrl);
+    this.setHighlights(item.highlights ?? []);
     this.form.reset({
       name: item.name,
       description: item.description,
@@ -152,54 +161,61 @@ export class AdminCasesPage implements OnInit {
       gameUrl: item.gameUrl ?? '',
       projectUrl: item.projectUrl ?? '',
       sortOrder: item.sortOrder,
+      slug: item.slug ?? '',
+      summary: item.summary ?? '',
+      tags: (item.tags ?? []).join(', '),
+      accentColor: item.accentColor ?? '',
+      roleText: item.roleText ?? '',
+      formatText: item.formatText ?? '',
+      highlights: item.highlights ?? [],
+      featured: item.featured ?? false,
     });
     this.openDialog();
   }
 
+  addHighlight(): void {
+    this.form.controls.highlights.push(this.highlightGroup({ title: '', text: '' }));
+  }
+
+  removeHighlight(index: number): void {
+    this.form.controls.highlights.removeAt(index);
+  }
+
   closeEditor(): void {
     this.editorDialog?.nativeElement.close();
-    this.selectedThumbnail = null;
-    if (this.thumbnailInput) this.thumbnailInput.nativeElement.value = '';
-    this.releasePreview();
+    this.clearFiles();
   }
 
   onEditorClosed(): void {
-    this.selectedThumbnail = null;
-    if (this.thumbnailInput) this.thumbnailInput.nativeElement.value = '';
-    this.releasePreview();
+    this.clearFiles();
   }
 
   handleEditorClick(event: MouseEvent): void {
     if (event.target === this.editorDialog?.nativeElement) this.closeEditor();
   }
 
-  chooseThumbnail(event: Event): void {
+  chooseFile(kind: FileKind, event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
-    this.thumbnailError = '';
+    delete this.fileErrors[kind];
 
     if (!file) return;
 
-    const supportedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-    if (!supportedTypes.includes(file.type)) {
-      this.selectedThumbnail = null;
-      this.releasePreview();
-      this.thumbnailError = 'Escolha uma imagem JPG, PNG, WebP ou GIF.';
+    const rule = FILE_RULES[kind];
+    const error = !rule.types.includes(file.type) ? rule.typeError : file.size > 10 * 1024 * 1024 ? 'O arquivo precisa ter no máximo 10 MB.' : '';
+    if (error) {
+      this.fileErrors[kind] = error;
+      delete this.selectedFiles[kind];
+      if (kind === 'thumbnail') this.releasePreview();
       input.value = '';
       return;
     }
 
-    if (file.size > 10 * 1024 * 1024) {
-      this.selectedThumbnail = null;
+    this.selectedFiles[kind] = file;
+    if (kind === 'thumbnail') {
       this.releasePreview();
-      this.thumbnailError = 'A imagem precisa ter no máximo 10 MB.';
-      input.value = '';
-      return;
+      this.thumbnailPreview = URL.createObjectURL(file);
     }
-
-    this.releasePreview();
-    this.selectedThumbnail = file;
-    this.thumbnailPreview = URL.createObjectURL(file);
   }
 
   async saveCase(): Promise<void> {
@@ -208,8 +224,9 @@ export class AdminCasesPage implements OnInit {
       return;
     }
 
-    if (this.editorMode === 'create' && !this.selectedThumbnail) {
-      this.thumbnailError = 'Adicione uma imagem de capa para criar o case.';
+    const { thumbnail } = this.selectedFiles;
+    if (this.editorMode === 'create' && !thumbnail) {
+      this.fileErrors.thumbnail = 'Adicione uma imagem de capa para criar o case.';
       return;
     }
 
@@ -218,12 +235,12 @@ export class AdminCasesPage implements OnInit {
     this.saving.set(true);
 
     try {
-      const input = this.form.getRawValue() as PortfolioCaseInput;
+      const input = this.buildInput();
       if (this.editorMode === 'edit' && this.editingCase) {
-        await this.portfolio.updateCase(this.editingCase.id, input, this.selectedThumbnail ?? undefined);
+        await this.portfolio.updateCase(this.editingCase.id, input, { ...this.selectedFiles });
         this.statusMessage.set('Case atualizado.');
-      } else if (this.selectedThumbnail) {
-        await this.portfolio.createCase(input, this.selectedThumbnail);
+      } else if (thumbnail) {
+        await this.portfolio.createCase(input, { ...this.selectedFiles, thumbnail });
         this.statusMessage.set('Case criado e publicado.');
       }
 
@@ -267,6 +284,36 @@ export class AdminCasesPage implements OnInit {
     queueMicrotask(() => this.editorDialog?.nativeElement.showModal());
   }
 
+  private buildInput(): PortfolioCaseInput {
+    const value = this.form.getRawValue();
+    return {
+      ...value,
+      slug: value.slug || slugify(value.name),
+      tags: parseTags(value.tags),
+      highlights: parseHighlights(value.highlights),
+    };
+  }
+
+  private highlightGroup(highlight: CaseHighlight) {
+    return this.formBuilder.nonNullable.group({
+      title: [highlight.title, Validators.maxLength(40)],
+      text: [highlight.text, Validators.maxLength(300)],
+    });
+  }
+
+  private setHighlights(highlights: CaseHighlight[]): void {
+    const rows = this.form.controls.highlights;
+    rows.clear();
+    for (const highlight of highlights) rows.push(this.highlightGroup(highlight));
+  }
+
+  private clearFiles(): void {
+    this.selectedFiles = {};
+    this.fileErrors = {};
+    this.fileInputs?.forEach((input) => (input.nativeElement.value = ''));
+    this.releasePreview();
+  }
+
   private releasePreview(): void {
     if (this.thumbnailPreview.startsWith('blob:')) URL.revokeObjectURL(this.thumbnailPreview);
     this.thumbnailPreview = '';
@@ -276,6 +323,7 @@ export class AdminCasesPage implements OnInit {
     if (error && typeof error === 'object' && 'message' in error) {
       const failure = error as { message: string; code?: string };
       if (failure.code === '42501') return 'Esta conta ainda não tem permissão de administrador.';
+      if (failure.code === '23505') return 'Já existe um case com este endereço. Escolha outro.';
       if (failure.message.toLowerCase().includes('jwt expired')) return 'Sua sessão expirou. Entre novamente para continuar.';
       return failure.message;
     }

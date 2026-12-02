@@ -1,0 +1,151 @@
+:host {
+  display: flex;
+  min-width: 0;
+}
+
+.case {
+  background: var(--surface-muted);
+  border-radius: var(--radius-card);
+  color: var(--ink);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.75rem;
+  text-decoration: none;
+  transition: background-color 200ms ease;
+}
+
+.case:hover {
+  background: var(--surface-hover);
+}
+
+.case__media {
+  aspect-ratio: 1.55;
+  border-radius: 0.625rem;
+  display: block;
+  overflow: hidden;
+  position: relative;
+}
+
+.case__media img,
+.case__media video {
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  position: absolute;
+  transition:
+    opacity 350ms ease,
+    transform 500ms var(--ease-out-expo);
+  width: 100%;
+}
+
+.case__media video {
+  opacity: 0;
+}
+
+.case__media video.is-playing {
+  opacity: 1;
+}
+
+.case:hover .case__media img,
+.case:hover .case__media video {
+  transform: scale(1.035);
+}
+
+.case__body {
+  display: flex;
+  gap: 1rem;
+  padding: 0.875rem 0.375rem 0.375rem;
+}
+
+.case__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.case__title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.case__summary {
+  color: var(--muted-ink);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow: hidden;
+}
+
+.case__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.35rem;
+}
+
+/* Destaque do bento: a mídia ocupa toda a altura do bloco e a legenda fica embaixo. */
+:host(.is-tile) .case {
+  padding: 0;
+}
+
+:host(.is-tile) .case__media {
+  aspect-ratio: auto;
+  border-radius: 0;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+:host(.is-tile) .case__body {
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 1.125rem 1.25rem 1.25rem;
+}
+
+:host(.is-tile) .case__title {
+  font-size: 1.1875rem;
+}
+
+.case__go {
+  align-items: center;
+  background: var(--ink);
+  border-radius: 9999px;
+  color: #fff;
+  display: flex;
+  flex: none;
+  height: 2.5rem;
+  justify-content: center;
+  transition: transform 300ms var(--ease-out-expo);
+  width: 2.5rem;
+}
+
+.case:hover .case__go {
+  transform: translate(3px, -3px);
+}
+
+/* Índice em uma coluna (celular): imagem pequena ao lado do texto. */
+@container case-index (max-width: 640px) {
+  :host(:not(.is-tile)) .case {
+    align-items: center;
+    flex-direction: row;
+    gap: 0.75rem;
+  }
+
+  :host(:not(.is-tile)) .case__media {
+    aspect-ratio: auto;
+    flex: none;
+    height: 5.25rem;
+    width: 6.5rem;
+  }
+
+  :host(:not(.is-tile)) .case__body {
+    padding: 0;
+  }
+}
