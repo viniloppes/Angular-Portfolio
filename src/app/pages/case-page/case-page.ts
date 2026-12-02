@@ -68,7 +68,7 @@ export class CasePage implements OnInit {
   constructor() {
     effect(() => {
       const current = this.item();
-      if (current) this.title.setTitle(`${current.name} · AmberLink`);
+      if (current) this.title.setTitle(`${current.name} · Vinicius Lopes`);
     });
   }
 
