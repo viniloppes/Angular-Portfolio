@@ -9,7 +9,6 @@ import { ZardSheetImports } from '@/shared/components/sheet/sheet.imports';
 interface TopbarLink {
   path: string;
   label: string;
-  highlight?: boolean;
 }
 
 @Component({
@@ -23,7 +22,7 @@ export class TopbarMenu {
   protected readonly links: TopbarLink[] = [
     { path: '/projects', label: 'Projetos' },
     { path: '/articles', label: 'Artigos' },
-    { path: '/games', label: 'Jogos', highlight: true },
+    { path: '/games', label: 'Jogos' },
     { path: '/contact', label: 'Contato' },
   ];
 

@@ -1,8 +1,38 @@
 /* Tabuleiro e galeria lado a lado no desktop; no celular a galeria fica logo abaixo, sem sobrepor o jogo. */
+/* O fliperama é uma tela escura dentro da página branca: os tokens escuros valem só aqui. */
 .arcade {
+  --ivory: #f7f2ec;
+  --ivory-muted: #c4bcb3;
+  --screen: #0f0c09;
+  --border: rgb(255 255 255 / 0.14);
+  --muted-foreground: var(--ivory-muted);
   align-items: start;
+  background: var(--ink);
+  border-radius: var(--radius-card);
+  color: var(--ivory);
   display: grid;
   gap: 1.25rem;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  color-scheme: dark;
+}
+
+.arcade-badge {
+  align-items: center;
+  border: 1px solid rgb(255 184 102 / 0.4);
+  border-radius: var(--radius-pill);
+  color: var(--ivory);
+  display: inline-flex;
+  font-size: 0.75rem;
+  font-weight: 600;
+  gap: 0.4rem;
+  line-height: 1;
+  padding: 0.5rem 0.75rem;
+  white-space: nowrap;
+}
+
+.arcade-badge--moss {
+  border-color: rgb(167 214 178 / 0.5);
+  color: #a7d6b2;
 }
 
 @media (min-width: 1024px) {
@@ -27,7 +57,7 @@
 
 .arcade__button {
   align-items: center;
-  background: rgb(9 11 8 / 0.55);
+  background: transparent;
   border: 1px solid rgb(255 184 102 / 0.5);
   border-radius: 9999px;
   color: var(--ivory);
@@ -42,18 +72,16 @@
 }
 
 .arcade__button:hover {
-  background: rgb(255 106 0 / 0.18);
-  border-color: var(--amber-neon);
-  box-shadow: var(--glow-amber-strong);
+  background: rgb(245 138 7 / 0.18);
+  border-color: var(--amber-500);
 }
 
 /* Lado limitado pela altura da tela para tabuleiro + galeria compacta caberem juntos no celular. */
 .arcade__stage {
   align-self: center;
   aspect-ratio: 1;
-  border: 1px solid rgb(255 106 0 / 0.6);
+  border: 1px solid rgb(245 138 7 / 0.6);
   border-radius: 1rem;
-  box-shadow: var(--glow-amber);
   overflow: hidden;
   position: relative;
   touch-action: none;
@@ -75,7 +103,7 @@
 
 .arcade__state {
   align-items: center;
-  background: rgb(9 11 8 / 0.62);
+  background: rgb(15 12 9 / 0.66);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -89,9 +117,7 @@
 
 .arcade__help {
   color: var(--ivory-muted);
-  font-family: var(--font-mono);
   font-size: 0.75rem;
-  letter-spacing: 0.04em;
   margin: 0;
   text-align: center;
 }
@@ -112,7 +138,7 @@
 /* Moldura de proporção fixa: trocar a imagem nunca muda a altura nem empurra o tabuleiro. */
 .arcade__frame {
   aspect-ratio: 4 / 3;
-  background: var(--forest-950);
+  background: var(--screen);
   border: 1px solid var(--border);
   border-radius: 0.875rem;
   overflow: hidden;
@@ -142,6 +168,7 @@
   margin: 0;
   overflow-x: auto;
   padding: 0.25rem 0.125rem;
+  scrollbar-color: rgb(255 255 255 / 0.25) transparent;
 }
 
 .arcade__strip li {
@@ -164,13 +191,13 @@
 }
 
 .arcade__strip li.is-collected {
-  border-color: rgb(183 198 156 / 0.6);
+  border-color: rgb(167 214 178 / 0.6);
   opacity: 1;
 }
 
 .arcade__strip li.is-current {
-  border-color: var(--amber-neon);
-  box-shadow: 0 0 0 2px var(--amber-neon), 0 0 16px -2px rgb(255 106 0 / 0.8);
+  border-color: var(--amber-500);
+  box-shadow: 0 0 0 2px var(--amber-500);
 }
 
 .arcade__figure {

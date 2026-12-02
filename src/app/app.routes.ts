@@ -17,6 +17,7 @@ export const routes: Routes = [
     children: [
       { path: 'home', component: HomePage, pathMatch: 'full', title: 'Vinicius Lopes' },
       { path: 'projects', component: ProjectsPage, title: 'Projetos · Vinicius Lopes' },
+      { path: 'projects/:slug', loadComponent: () => import('./pages/case-page/case-page').then((m) => m.CasePage), title: 'Projeto · Vinicius Lopes' },
       { path: 'games', loadComponent: () => import('./pages/games-page/games-page').then((m) => m.GamesPage), title: 'Jogos · Vinicius Lopes' },
       { path: 'articles', component: ArticlesPage, title: 'Artigos · Vinicius Lopes' },
       { path: 'contact', component: ContactPage, title: 'Contato · Vinicius Lopes' },

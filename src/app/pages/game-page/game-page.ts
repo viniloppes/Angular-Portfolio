@@ -280,7 +280,7 @@ export class GamePage {
     // Chão de musgo em xadrez discreto.
     for (let y = 0; y < GRID; y++) {
       for (let x = 0; x < GRID; x++) {
-        ctx.fillStyle = (x + y) % 2 === 0 ? '#141b12' : '#11170f';
+        ctx.fillStyle = (x + y) % 2 === 0 ? '#1f1913' : '#1a150f';
         ctx.fillRect(x * cell, y * cell, cell, cell);
       }
     }

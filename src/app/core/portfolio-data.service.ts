@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
-import { PortfolioCase, PortfolioCaseInput } from './portfolio-case';
+import { parseHighlights } from './case-catalog';
+import { PortfolioCase, PortfolioCaseFiles, PortfolioCaseInput } from './portfolio-case';
 import { SupabaseClientService } from './supabase-client.service';
 
 interface CaseRecord {
@@ -11,6 +12,16 @@ interface CaseRecord {
   youtube_url: string | null;
   game_url: string | null;
   project_url: string | null;
+  slug: string | null;
+  summary: string | null;
+  tags: string[] | null;
+  accent_color: string | null;
+  role_text: string | null;
+  format_text: string | null;
+  highlights: unknown;
+  photo_path: string | null;
+  preview_path: string | null;
+  featured: boolean | null;
   sort_order: number;
   created_at: string;
   updated_at: string;
@@ -18,14 +29,22 @@ interface CaseRecord {
   portfolio_categories: { name: string; ativo?: number } | null;
 }
 
-const PUBLIC_CASE_FIELDS =
-  'id, name, description, category_id, thumbnail_path, youtube_url, game_url, project_url, sort_order, created_at, updated_at, ativo, portfolio_categories!inner(name, ativo)';
-const ADMIN_CASE_FIELDS =
-  'id, name, description, category_id, thumbnail_path, youtube_url, game_url, project_url, sort_order, created_at, updated_at, ativo, portfolio_categories(name, ativo)';
+type PortfolioClient = Awaited<ReturnType<SupabaseClientService['getClient']>>;
+
+const CASE_COLUMNS =
+  'id, name, description, category_id, thumbnail_path, youtube_url, game_url, project_url, slug, summary, tags, accent_color, role_text, format_text, highlights, photo_path, preview_path, featured, sort_order, created_at, updated_at, ativo';
+const PUBLIC_CASE_FIELDS = `${CASE_COLUMNS}, portfolio_categories!inner(name, ativo)`;
+const ADMIN_CASE_FIELDS = `${CASE_COLUMNS}, portfolio_categories(name, ativo)`;
 
 @Injectable({ providedIn: 'root' })
 export class PortfolioDataService {
   private readonly supabase = inject(SupabaseClientService);
+  private publicCases: PortfolioCase[] | null = null;
+
+  /** Última lista pública carregada: as telas pintam na hora ao voltar, o que a transição entre elas precisa. */
+  peekPublicCases(): PortfolioCase[] | null {
+    return this.publicCases;
+  }
 
   async getPublicCases(): Promise<PortfolioCase[]> {
     const client = await this.supabase.getClient();
@@ -37,7 +56,8 @@ export class PortfolioDataService {
       .order('sort_order', { ascending: true });
 
     if (error) throw error;
-    return this.mapCases(data as unknown as CaseRecord[]);
+    this.publicCases = this.mapCases(data as unknown as CaseRecord[]);
+    return this.publicCases;
   }
 
   async getAdminCases(): Promise<PortfolioCase[]> {
@@ -51,12 +71,12 @@ export class PortfolioDataService {
     return this.mapCases(data as unknown as CaseRecord[]);
   }
 
-  async createCase(input: PortfolioCaseInput, thumbnail: File): Promise<PortfolioCase> {
+  async createCase(input: PortfolioCaseInput, files: PortfolioCaseFiles & { thumbnail: File }): Promise<PortfolioCase> {
     const client = await this.supabase.getClient();
-    const thumbnailPath = await this.uploadThumbnail(client, thumbnail);
+    const paths = await this.uploadFiles(client, files);
     const { data, error } = await client
       .from('portfolio_cases')
-      .insert({ ...this.toRecord(input), thumbnail_path: thumbnailPath, ativo: 1 })
+      .insert({ ...this.toRecord(input), ...paths, ativo: 1 })
       .select(ADMIN_CASE_FIELDS)
       .single();
 
@@ -64,12 +84,12 @@ export class PortfolioDataService {
     return this.mapCase(data as unknown as CaseRecord);
   }
 
-  async updateCase(id: string, input: PortfolioCaseInput, thumbnail?: File): Promise<PortfolioCase> {
+  async updateCase(id: string, input: PortfolioCaseInput, files: PortfolioCaseFiles = {}): Promise<PortfolioCase> {
     const client = await this.supabase.getClient();
-    const thumbnailPath = thumbnail ? await this.uploadThumbnail(client, thumbnail) : undefined;
+    const paths = await this.uploadFiles(client, files);
     const { data, error } = await client
       .from('portfolio_cases')
-      .update({ ...this.toRecord(input), ...(thumbnailPath ? { thumbnail_path: thumbnailPath } : {}) })
+      .update({ ...this.toRecord(input), ...paths })
       .eq('id', id)
       .select(ADMIN_CASE_FIELDS)
       .single();
@@ -92,7 +112,15 @@ export class PortfolioDataService {
     return this.supabase.imageUrl(path);
   }
 
-  private async uploadThumbnail(client: Awaited<ReturnType<SupabaseClientService['getClient']>>, file: File): Promise<string> {
+  private async uploadFiles(client: PortfolioClient, files: PortfolioCaseFiles) {
+    const paths: Partial<Record<'thumbnail_path' | 'photo_path' | 'preview_path', string>> = {};
+    if (files.thumbnail) paths.thumbnail_path = await this.upload(client, files.thumbnail);
+    if (files.photo) paths.photo_path = await this.upload(client, files.photo);
+    if (files.preview) paths.preview_path = await this.upload(client, files.preview);
+    return paths;
+  }
+
+  private async upload(client: PortfolioClient, file: File): Promise<string> {
     const extension = file.name.match(/\.[a-z0-9]{1,8}$/i)?.[0].toLowerCase() ?? '';
     const path = `cases/${crypto.randomUUID()}${extension}`;
     const { error } = await client.storage.from('portfolio-covers').upload(path, file, {
@@ -114,6 +142,14 @@ export class PortfolioDataService {
       game_url: input.gameUrl.trim() || null,
       project_url: input.projectUrl.trim() || null,
       sort_order: input.sortOrder,
+      slug: input.slug.trim() || null,
+      summary: input.summary.trim() || null,
+      tags: input.tags,
+      accent_color: input.accentColor.trim() || null,
+      role_text: input.roleText.trim() || null,
+      format_text: input.formatText.trim() || null,
+      highlights: input.highlights,
+      featured: input.featured,
     };
   }
 
@@ -132,6 +168,16 @@ export class PortfolioDataService {
       youtubeUrl: row.youtube_url,
       gameUrl: row.game_url,
       projectUrl: row.project_url,
+      slug: row.slug,
+      summary: row.summary,
+      tags: row.tags ?? [],
+      accentColor: row.accent_color,
+      roleText: row.role_text,
+      formatText: row.format_text,
+      highlights: parseHighlights(row.highlights),
+      photoUrl: row.photo_path,
+      previewUrl: row.preview_path,
+      featured: row.featured ?? false,
       sortOrder: row.sort_order,
       createdAt: row.created_at,
       updatedAt: row.updated_at,

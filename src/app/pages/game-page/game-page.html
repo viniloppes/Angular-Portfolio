@@ -1,14 +1,14 @@
-<main class="page-gutter py-8 sm:py-10">
+<main class="wrap py-6 sm:py-8">
   <header class="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-6 sm:gap-4">
     <div>
-      <h1 class="text-4xl leading-none sm:text-6xl">Snake de resina</h1>
+      <h1 class="page-title">Snake de resina</h1>
       <p class="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground sm:mt-3 sm:text-base">
         Cada resina revela um case do catálogo.
       </p>
     </div>
     @if (galleryState() === 'ready') {
       <ul class="flex flex-wrap gap-2" aria-label="Sua coleção">
-        <li class="arcade-badge arcade-badge--amber">{{ collectedCount() }}/{{ cases().length }} cases coletados</li>
+        <li class="rounded-full bg-[var(--amber-500)] px-3.5 py-1.5 text-sm font-bold">{{ collectedCount() }}/{{ cases().length }} cases coletados</li>
       </ul>
     }
   </header>
@@ -48,7 +48,7 @@
             @if (revealed(); as current) {
               <img [src]="imageUrl(current.item.thumbnailUrl)" alt="" width="96" height="72" />
               <span class="flex min-w-0 flex-col">
-                <span class="label-mono text-[var(--amber-300)]">Case {{ current.index + 1 }} de {{ cases().length }}</span>
+                <span class="text-xs font-bold text-[var(--amber-300)]">Case {{ current.index + 1 }} de {{ cases().length }}</span>
                 <span class="truncate text-[var(--ivory)]">{{ current.item.name }}</span>
               </span>
             } @else {
@@ -102,7 +102,7 @@
 
     <aside class="arcade__rail" aria-labelledby="rail-title">
       <div class="flex items-center justify-between gap-3">
-        <h2 id="rail-title" class="forest-eyebrow">Galeria de cases</h2>
+        <h2 id="rail-title" class="m-0 text-lg">Galeria de cases</h2>
         @if (galleryState() === 'ready' && revealed(); as current) {
           <span class="arcade-badge" [class.arcade-badge--moss]="current.isNew">
             {{ current.isNew ? 'Novo na coleção' : 'Já coletado' }}
@@ -137,7 +137,7 @@
                 <img [src]="imageUrl(current.item.thumbnailUrl)" [alt]="'Capa de ' + current.item.name" width="960" height="720" />
               </div>
               <figcaption class="flex flex-col gap-1.5">
-                <span class="label-mono text-[var(--amber-300)]"
+                <span class="text-xs font-bold text-[var(--amber-300)]"
                   >Case {{ current.index + 1 }} de {{ cases().length }} · {{ current.item.category }}</span
                 >
                 <span class="font-display text-[1.75rem] leading-tight text-[var(--ivory)]">{{ current.item.name }}</span>

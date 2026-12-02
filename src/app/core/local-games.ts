@@ -34,6 +34,7 @@ export function localGameCases(games: readonly LocalGame[] = LOCAL_GAMES): Portf
     categoryId: '',
     thumbnailUrl: game.thumbnailUrl,
     routeUrl: game.route,
+    tags: ['Jogo', 'Original'],
     sortOrder: index + 1,
     isActive: true,
   }));
