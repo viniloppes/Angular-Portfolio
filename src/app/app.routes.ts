@@ -17,6 +17,7 @@ export const routes: Routes = [
     children: [
       { path: 'home', component: HomePage, pathMatch: 'full', title: 'AmberLink · Vinicius Lopes' },
       { path: 'projects', component: ProjectsPage, title: 'Projetos · AmberLink' },
+      { path: 'projects/:slug', loadComponent: () => import('./pages/case-page/case-page').then((m) => m.CasePage), title: 'Projeto · AmberLink' },
       { path: 'games', loadComponent: () => import('./pages/games-page/games-page').then((m) => m.GamesPage), title: 'Jogos · AmberLink' },
       { path: 'articles', component: ArticlesPage, title: 'Artigos · AmberLink' },
       { path: 'contact', component: ContactPage, title: 'Contato · AmberLink' },

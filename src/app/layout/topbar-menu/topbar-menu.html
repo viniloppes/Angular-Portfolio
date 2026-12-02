@@ -1,22 +1,13 @@
-<header class="page-gutter flex min-h-[4.5rem] flex-wrap items-center justify-between gap-x-8 gap-y-2 py-3">
-  <a class="inline-flex min-h-11 items-center gap-2.5 text-copy no-underline" routerLink="/home" aria-label="AmberLink, início">
-    <img
-      class="size-8 rounded-full object-cover shadow-[0_0_18px_-2px_rgb(255_159_51/0.7)]"
-      src="/amberlink/amber-stone.webp"
-      alt=""
-      width="32"
-      height="32"
-    />
-    <span class="font-display text-[1.875rem] leading-none">AmberLink</span>
+<header class="wrap flex min-h-[5.5rem] flex-wrap items-center justify-between gap-x-8 gap-y-2 py-3">
+  <a class="inline-flex min-h-11 items-center gap-2.5 text-xl font-black tracking-tight text-copy no-underline" routerLink="/home" aria-label="AmberLink, início">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+      <path d="M13 1.5C18.5 8 22.5 12.4 22.5 16.4a9.5 9.5 0 0 1-19 0C3.5 12.4 7.5 8 13 1.5Z" fill="#f58a07" />
+    </svg>
+    AmberLink
   </a>
-  <nav class="topbar-nav -mx-2 hidden max-w-full items-center gap-1 overflow-x-auto px-2 text-[0.9375rem] sm:flex" aria-label="Navegação principal">
+  <nav class="hidden items-center gap-1 sm:flex" aria-label="Navegação principal">
     @for (link of links; track link.path) {
-      <a class="topbar-link" [routerLink]="link.path" routerLinkActive="is-active" ariaCurrentWhenActive="page">
-        @if (link.highlight) {
-          <span class="topbar-link__dot" aria-hidden="true"></span>
-        }
-        {{ link.label }}
-      </a>
+      <a class="topbar-link" [routerLink]="link.path" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ link.label }}</a>
     }
   </nav>
   <button
@@ -40,12 +31,7 @@
   </z-sheet-header>
   <nav class="flex flex-col px-2" aria-label="Navegação principal">
     @for (link of links; track link.path) {
-      <a class="topbar-drawer__link" [routerLink]="link.path" routerLinkActive="is-active" ariaCurrentWhenActive="page" z-sheet-close>
-        @if (link.highlight) {
-          <span class="topbar-link__dot" aria-hidden="true"></span>
-        }
-        {{ link.label }}
-      </a>
+      <a class="topbar-drawer__link" [routerLink]="link.path" routerLinkActive="is-active" ariaCurrentWhenActive="page" z-sheet-close>{{ link.label }}</a>
     }
   </nav>
 </z-sheet>

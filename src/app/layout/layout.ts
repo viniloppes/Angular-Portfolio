@@ -5,7 +5,7 @@ import { TopbarMenu } from './topbar-menu/topbar-menu';
 @Component({
   selector: 'app-layout',
   imports: [RouterOutlet, TopbarMenu],
-  host: { class: 'forest-shell flex flex-col' },
+  host: { class: 'flex min-h-dvh flex-col' },
   templateUrl: './layout.html',
 })
 export class Layout {}

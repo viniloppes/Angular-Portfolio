@@ -1,43 +1,9 @@
-<main class="page-gutter min-h-[65vh] py-10 sm:py-14">
-  <header class="forest-panel mb-8 flex flex-col gap-6 p-6 sm:p-8">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 class="text-5xl leading-none sm:text-6xl">Projetos</h1>
-      </div>
-      @if (summary(); as stats) {
-        <ul class="flex flex-wrap gap-2" aria-label="Resumo do catálogo">
-          <li class="arcade-badge arcade-badge--amber">{{ pluralize(stats.caseCount, 'case', 'cases') }}</li>
-          @if (stats.playableCount > 0) {
-            <li class="arcade-badge">{{ pluralize(stats.playableCount, 'jogável', 'jogáveis') }}</li>
-          }
-          @if (collectedCount() > 0) {
-            <li class="arcade-badge arcade-badge--moss">{{ collectedCount() }}/{{ stats.caseCount }} coletados no Snake</li>
-          }
-        </ul>
-      }
-    </div>
-    <nav class="flex flex-wrap gap-2" aria-label="Filtrar projetos por categoria">
-      @for (category of categories(); track category.name) {
-        <button
-          type="button"
-          class="category-chip"
-          [class.is-active]="activeCategory() === category.name"
-          [attr.aria-pressed]="activeCategory() === category.name"
-          (click)="setCategory(category.name)"
-        >
-          <span>{{ category.name }}</span>
-          @if (category.count !== null) {
-            <span class="category-chip__count" [attr.aria-label]="pluralize(category.count, 'case', 'cases')">{{ category.count }}</span>
-          }
-        </button>
-      }
-    </nav>
+<main class="wrap page">
+  <header class="mb-8 flex flex-col gap-3">
+    <h1 class="page-title">Projetos</h1>
+    @if (!loading() && !errorMessage() && collectedCount() > 0) {
+      <p class="lead">{{ collectedCount() }}/{{ cases().length }} coletados no Snake.</p>
+    }
   </header>
-  <app-case-gallery
-    variant="bento"
-    [cases]="visibleCases()"
-    [loading]="loading()"
-    [errorMessage]="errorMessage()"
-    (retry)="loadCases()"
-  />
+  <app-case-index [cases]="allCases()" [loading]="loading()" [errorMessage]="errorMessage()" (retry)="loadCases()" />
 </main>
